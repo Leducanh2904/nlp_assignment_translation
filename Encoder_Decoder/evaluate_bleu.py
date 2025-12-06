@@ -86,6 +86,7 @@ def compute_bleu(model, name: str):
     print(f"{name} - số câu test: {count}, BLEU = {avg_bleu:.4f}")
     return avg_bleu
 
+
 # ========================
 # 5) So sánh 2 mô hình
 # ========================
@@ -95,5 +96,4 @@ attn_model = build_attn_model()
 
 bleu_noattn = compute_bleu(noattn_model, "Seq2Seq (không attention)")
 bleu_attn   = compute_bleu(attn_model,   "Seq2Seq + Luong attention")
-
 

@@ -3,13 +3,15 @@ import random
 from typing import List, Tuple
 import os
 
+import spacy
+
 import torch
 import torch.nn as nn
 from torch.utils.data import Dataset, DataLoader
 from torch.nn.utils.rnn import pad_sequence, pack_padded_sequence, pad_packed_sequence
 
-from torchtext.data.utils import get_tokenizer
-from torchtext.vocab import build_vocab_from_iterator
+# from torchtext.data.utils import get_tokenizer
+# from torchtext.vocab import build_vocab_from_iterator
 
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -31,8 +33,17 @@ USE_ATTENTION = False
 # =========================
 
 # spaCy tokenizer
-en_tokenizer = get_tokenizer("spacy", language="en_core_web_sm")
-fr_tokenizer = get_tokenizer("spacy", language="fr_core_news_sm")
+# en_tokenizer = get_tokenizer("spacy", language="en_core_web_sm")
+# fr_tokenizer = get_tokenizer("spacy", language="fr_core_news_sm")
+
+spacy_en = spacy.load("en_core_web_sm")
+spacy_fr = spacy.load("fr_core_news_sm")
+
+def en_tokenizer(text):
+    return [tok.text for tok in spacy_en.tokenizer(text)]
+
+def fr_tokenizer(text):
+    return [tok.text for tok in spacy_fr.tokenizer(text)]
 
 # Các token đặc biệt
 unk_token = "<unk>"
