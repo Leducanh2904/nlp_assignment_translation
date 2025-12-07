@@ -1,25 +1,55 @@
-# Python cache
+# ============================
+# Python cache & temp files
+# ============================
 __pycache__/
 *.pyc
 *.pyo
+*.pyd
 
-# Virtual environment
+# ============================
+# Virtual environments
+# ============================
 venv/
 env/
 .venv/
 
-# Checkpoints / model weights
+# ============================
+# Model checkpoints / weights
+# Không nên upload file .pt, .pth
+# ============================
 *.pt
 *.pth
 
-# Training logs
+# ============================
+# Loss raw data (không cần push)
+# ============================
+*.pkl
+
+# ============================
+# Training / runtime logs
+# ============================
 *.log
 
-# Dataset
-data/
+# ============================
+# Dataset (KHÔNG push)
+# ============================
+data/Train/
+data/Val/
 test/*.en
 test/*.fr
 
-# OS files
+# Nếu muốn giữ folder nhưng bỏ file: 
+# data/**/*
+# !data/ (bỏ folder) → tùy bạn
+
+# ============================
+# Images cache
+# ============================
 .DS_Store
 Thumbs.db
+
+# ============================
+# IDE / Editor files
+# ============================
+.vscode/
+.idea/

@@ -7,6 +7,7 @@ from torch.utils.data import Dataset, DataLoader
 from torch.nn.utils.rnn import pad_sequence
 
 import spacy
+import pickle
 
 # =========================
 # Thiết bị
@@ -534,10 +535,16 @@ def main():
     best_valid_loss = float("inf")
     epochs_no_improve = 0
 
+    train_losses = []
+    valid_losses = []
+
     for epoch in range(1, N_EPOCHS + 1):
         train_loss = train_one_epoch(model, train_loader, optimizer, criterion, pad_idx_trg)
         valid_loss = evaluate(model, valid_loader, criterion, pad_idx_trg)
         scheduler.step(valid_loss)
+
+        train_losses.append(train_loss)
+        valid_losses.append(valid_loss)
 
         print(
             f"Epoch {epoch:02d} | "
@@ -557,6 +564,15 @@ def main():
             if epochs_no_improve >= PATIENCE:
                 print("Early stopping, dừng training.")
                 break
+        
+        with open("loss_transformer.pkl", "wb") as f:
+            pickle.dump(
+                {
+                    "train_losses": train_losses,
+                    "valid_losses": valid_losses,
+                },
+                f,
+            )
 
     print("Done training!")
 

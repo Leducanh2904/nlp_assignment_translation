@@ -2,9 +2,7 @@ import math
 import random
 from typing import List, Tuple
 import os
-
-import spacy
-
+import pickle 
 import torch
 import torch.nn as nn
 from torch.utils.data import Dataset, DataLoader
@@ -12,6 +10,8 @@ from torch.nn.utils.rnn import pad_sequence, pack_padded_sequence, pad_packed_se
 
 # from torchtext.data.utils import get_tokenizer
 # from torchtext.vocab import build_vocab_from_iterator
+
+import spacy
 
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -26,24 +26,23 @@ DEC_EMB_DIM = 256
 DROPOUT = 0.3
 
 # Nếu muốn bật/tắt attention cho cả train/inference/eval
-USE_ATTENTION = False
+USE_ATTENTION = True
 
 # =========================
 # 1. Tokenizer & Vocab
 # =========================
 
 # spaCy tokenizer
-# en_tokenizer = get_tokenizer("spacy", language="en_core_web_sm")
-# fr_tokenizer = get_tokenizer("spacy", language="fr_core_news_sm")
-
+# spaCy tokenizer (không dùng torchtext)
 spacy_en = spacy.load("en_core_web_sm")
 spacy_fr = spacy.load("fr_core_news_sm")
 
-def en_tokenizer(text):
+def en_tokenizer(text: str):
     return [tok.text for tok in spacy_en.tokenizer(text)]
 
-def fr_tokenizer(text):
+def fr_tokenizer(text: str):
     return [tok.text for tok in spacy_fr.tokenizer(text)]
+
 
 # Các token đặc biệt
 unk_token = "<unk>"
@@ -619,7 +618,7 @@ def main():
     epochs_no_improve = 0
 
     start_epoch = 1
-
+    history = {"train": [], "val": []}
     # Nếu muốn tiếp tục train từ checkpoint thì bỏ comment 4 dòng dưới:
     # model, optimizer, start_epoch, best_valid_loss = load_checkpoint(
     #     model, optimizer, path="checkpoint.pt", map_location=DEVICE
@@ -630,11 +629,20 @@ def main():
         valid_loss = evaluate(model, valid_loader, criterion)
         scheduler.step(valid_loss)
 
+        # cập nhật history
+        history["train"].append(train_loss)
+        history["val"].append(valid_loss)
+
+        # lưu ra file để plot sau
+        with open("loss_history_attn.pkl", "wb") as f:
+            pickle.dump(history, f)
+
         print(
             f"Epoch {epoch:02d} | "
             f"Train Loss: {train_loss:.3f} | Train PPL: {math.exp(train_loss):.2f} | "
             f"Val Loss: {valid_loss:.3f} | Val PPL: {math.exp(valid_loss):.2f}"
         )
+
 
         # ----- EARLY STOPPING + CHECKPOINT -----
         if valid_loss < best_valid_loss - 1e-4:
@@ -643,11 +651,11 @@ def main():
             epochs_no_improve = 0
 
             # lưu best model riêng (chỉ state_dict)
-            torch.save(model.state_dict(), "best_seq2seq.pth")
-            print("  => Saved best model (best_seq2seq.pth)")
+            torch.save(model.state_dict(), "best_seq2seq_attn.pt")
+            print("  => Saved best model (best_seq2seq_attn.pt)")
 
             # lưu checkpoint đầy đủ (model + optimizer + epoch + best_valid_loss)
-            save_checkpoint(model, optimizer, epoch, best_valid_loss, path="checkpoint.pth")
+            save_checkpoint(model, optimizer, epoch, best_valid_loss, path="checkpoint.pt")
         else:
             epochs_no_improve += 1
             print(f"  => Không cải thiện {epochs_no_improve}/{PATIENCE} epoch")
