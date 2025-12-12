@@ -180,8 +180,10 @@ Các script này hỗ trợ:
 
 ---
 
-**Tác giả:** 
-Sinh viên: Lê Đức Anh – 3122411005 
-Sinh viên: Đặng Quốc Đông Quân – 3122411165
-**Giảng viên hướng dẫn:** TS.Nguyễn Tuấn Đăng
-**Môn học:** Xử lý Ngôn ngữ Tự nhiên
+**Thông tin đồ án**
+
+- **Sinh viên:**  
+  - Lê Đức Anh – 3122411005  
+  - Đặng Quốc Đông Quân – 3122411165
+- **Giảng viên hướng dẫn:** TS. Nguyễn Tuấn Đăng
+- **Môn học:** Xử lý Ngôn ngữ Tự nhiên
